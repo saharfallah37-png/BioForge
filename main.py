@@ -1,4 +1,4 @@
-"""BioForge team starter. The six functions below are still to be implemented."""
+"""BioForge team project."""
 
 from codon_map import CODON_MAP
 from weight import AMINO_ACID_WEIGHTS
@@ -6,12 +6,29 @@ from weight import AMINO_ACID_WEIGHTS
 
 def parse_fasta(fasta_text):
     """Return a dict with id and sequence, or None for invalid input."""
-    pass
+    if not isinstance(fasta_text, str) or not fasta_text.startswith(">"):
+        return None
+
+    lines = fasta_text.splitlines()
+    identifier = lines[0][1:].strip()
+    if not identifier:
+        return None
+
+    sequence = "".join(lines[1:]).upper().replace(" ", "").replace("N", "")
+    if not sequence:
+        return None
+    for base in sequence:
+        if base not in "ATCG":
+            return None
+
+    return {"id": identifier, "sequence": sequence}
 
 
 def generate_strands(sequence):
     """Return a dict with forward and reverse_complement."""
-    pass
+    pairs = {"A": "T", "T": "A", "G": "C", "C": "G"}
+    reverse_complement = "".join(pairs[base] for base in reversed(sequence))
+    return {"forward": sequence, "reverse_complement": reverse_complement}
 
 
 def find_orfs(strands, codon_map):
