@@ -31,7 +31,19 @@ def filter_proteins(proteins):
 
 def generate_report(proteins):
     """Return a formatted report string, including the empty-list case."""
-    pass
+    if not proteins:
+        return "No valid proteins found."
+
+    lines = [
+        "======= BioForge Analysis Report =======",
+        "ID | Length | MW (kDa) | Strand",
+    ]
+    for record in sorted(proteins, key=lambda item: item["mw"], reverse=True):
+        lines.append(
+            f"{record['protein_id']} | {record['length']} | "
+            f"{record['mw'] / 1000:.2f} | {record['strand']}"
+        )
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":
