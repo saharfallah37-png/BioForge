@@ -21,12 +21,34 @@ def find_orfs(strands, codon_map):
 
 def calculate_weights(proteins, weights):
     """Return records extended with length and mw in daltons."""
-    pass
+    for protein in proteins:
+        sequence = protein["sequence"]
+
+        length = len(sequence)
+
+        total_weight = 0
+
+        for amino in sequence:
+            total_weight = total_weight + weights[amino]
+
+        mw = total_weight - 18.015 * (length - 1)
+
+        protein["length"] = length
+        protein["mw"] = mw
+    return proteins
 
 
 def filter_proteins(proteins):
     """Return accepted records with protein_id in input order."""
-    pass
+    filtered_proteins = []
+    counter = 0
+
+    for protein in proteins:
+        if protein["length"] >= 4 and 500 <= protein["mw"] <= 200000:
+            counter = counter + 1
+            protein["protein_id"] = "BFG_" + str(counter).zfill(3)
+            filtered_proteins.append(protein)
+    return filtered_proteins
 
 
 def generate_report(proteins):
@@ -36,3 +58,4 @@ def generate_report(proteins):
 
 if __name__ == "__main__":
     print("BioForge starter only. Pipeline implementation is pending.")
+
