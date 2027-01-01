@@ -2,14 +2,14 @@
 
 این سند ورودی و خروجی مورد انتظار شش تابع [main.py](main.py) را مشخص می‌کند. شمارهٔ قسمت مربوط به تقسیم کار تیم است. [فلوچارت کلی](flowchart-pipeline.png) ترتیب اجرای ماژول‌ها را نشان می‌دهد.
 
-| قسمت | ماژول | تابع | نوع خروجی |
-| --- | --- | --- | --- |
-| ۱ | ۱ | `parse_fasta(fasta_text)` | `dict` یا `None` |
-| ۱ | ۲ | `generate_strands(sequence)` | `dict` |
-| ۲ | ۳ | `find_orfs(strands, codon_map)` | `list[dict]` |
-| ۳ | ۴ | `calculate_weights(proteins, weights)` | `list[dict]` |
-| ۳ | ۵ | `filter_proteins(proteins)` | `list[dict]` |
-| ۴ | ۶ | `generate_report(proteins)` | `str` |
+| قسمت | ماژول | تابع                                   | نوع خروجی        |
+| ---- | ----- | -------------------------------------- | ---------------- |
+| ۱    | ۱     | `parse_fasta(fasta_text)`              | `dict` یا `None` |
+| ۱    | ۲     | `generate_strands(sequence)`           | `dict`           |
+| ۲    | ۳     | `find_orfs(strands, codon_map)`        | `list[dict]`     |
+| ۳    | ۴     | `calculate_weights(proteins, weights)` | `list[dict]`     |
+| ۳    | ۵     | `filter_proteins(proteins)`            | `list[dict]`     |
+| ۴    | ۶     | `generate_report(proteins)`            | `str`            |
 
 ## قسمت اول ـ ورودی و رشته‌ها
 
