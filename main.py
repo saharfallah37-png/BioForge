@@ -33,10 +33,56 @@ def generate_strands(sequence):
     return {"forward": sequence, "reverse_complement": reverse_complement}
 
 
-# 3  |  Find ORFs (pending implementation)
+# 3  |  Find and translate complete ORFs
 def find_orfs(strands, codon_map):
-    """Return records with sequence, strand and start_pos, or an empty list."""
-    pass
+    """Return complete ORFs in strand, frame and start order."""
+    results = []
+
+    for strand_name in ("forward", "reverse_complement"):
+        sequence = strands[strand_name]
+        rna = sequence.replace("T", "U")
+
+        for i in range(3):
+            frame = rna[i:]
+            orf_found = False
+            protein_codons = []
+            start_pos = None
+
+            for j in range(0, len(frame), 3):
+                if j + 3 > len(frame):
+                    break
+
+                codon = frame[j:j+3]
+
+                if not orf_found:
+                    if codon == "AUG":
+                        orf_found = True
+                        start_pos = i + j
+                        protein_codons.append(codon)
+
+                else:
+                    if codon in ["UAA", "UAG", "UGA"]:
+                        amino_acids = []
+
+                        for item in protein_codons:
+                            amino_acids.append(codon_map[item])
+
+                        protein = "".join(amino_acids)
+
+                        results.append({
+                            "sequence": protein,
+                            "strand": strand_name,
+                            "start_pos": start_pos
+                        })
+
+                        orf_found = False
+                        protein_codons = []
+                        start_pos = None
+
+                    else:
+                        protein_codons.append(codon)
+
+    return results
 
 
 # 4  |  Calculate molecular weights
@@ -91,5 +137,20 @@ def generate_report(proteins):
     return "\n".join(lines)
 
 
+def analyze(fasta_text):
+    """Process one FASTA record and return the report or validation message."""
+    parsed = parse_fasta(fasta_text)
+    if parsed is None:
+        return "Invalid FASTA input."
+
+    strands = generate_strands(parsed["sequence"])
+    proteins = find_orfs(strands, CODON_MAP)
+    weighted = calculate_weights(proteins, AMINO_ACID_WEIGHTS)
+    accepted = filter_proteins(weighted)
+    return generate_report(accepted)
+
+
 if __name__ == "__main__":
-    print("BioForge: modules 1, 2, 4, 5 and 6 are available. Module 3 is pending.")
+    import sys
+
+    print(analyze(sys.stdin.read()))
