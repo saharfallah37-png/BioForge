@@ -4,6 +4,7 @@ from codon_map import CODON_MAP
 from weight import AMINO_ACID_WEIGHTS
 
 
+# 1  |  Parse and validate input
 def parse_fasta(fasta_text):
     """Return a dict with id and sequence, or None for invalid input."""
     if not isinstance(fasta_text, str) or not fasta_text.startswith(">"):
@@ -24,6 +25,7 @@ def parse_fasta(fasta_text):
     return {"id": identifier, "sequence": sequence}
 
 
+# 2  |  Generate strands
 def generate_strands(sequence):
     """Return a dict with forward and reverse_complement."""
     pairs = {"A": "T", "T": "A", "G": "C", "C": "G"}
@@ -31,21 +33,47 @@ def generate_strands(sequence):
     return {"forward": sequence, "reverse_complement": reverse_complement}
 
 
+# 3  |  Find ORFs (pending implementation)
 def find_orfs(strands, codon_map):
     """Return records with sequence, strand and start_pos, or an empty list."""
     pass
 
 
+# 4  |  Calculate molecular weights
 def calculate_weights(proteins, weights):
     """Return records extended with length and mw in daltons."""
-    pass
+    for protein in proteins:
+        sequence = protein["sequence"]
+
+        length = len(sequence)
+
+        total_weight = 0
+
+        for amino in sequence:
+            total_weight = total_weight + weights[amino]
+
+        mw = total_weight - 18.015 * (length - 1)
+
+        protein["length"] = length
+        protein["mw"] = mw
+    return proteins
 
 
+# 5  |  Filter and assign IDs
 def filter_proteins(proteins):
     """Return accepted records with protein_id in input order."""
-    pass
+    filtered_proteins = []
+    counter = 0
+
+    for protein in proteins:
+        if protein["length"] >= 4 and 500 <= protein["mw"] <= 200000:
+            counter = counter + 1
+            protein["protein_id"] = "BFG_" + str(counter).zfill(3)
+            filtered_proteins.append(protein)
+    return filtered_proteins
 
 
+# 6  |  Generate the report
 def generate_report(proteins):
     """Return a formatted report string, including the empty-list case."""
     if not proteins:
@@ -64,4 +92,4 @@ def generate_report(proteins):
 
 
 if __name__ == "__main__":
-    print("BioForge starter only. Pipeline implementation is pending.")
+    print("BioForge: modules 1, 2, 4, 5 and 6 are available. Module 3 is pending.")
